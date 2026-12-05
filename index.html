@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clínica Vida — Gestión de citas</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">+</span><span>Clínica <b>Vida</b><small>Gestión de citas</small></span></a>
+    <div id="session-area" class="session-area"></div>
+  </header>
+
+  <main class="container">
+    <section id="setup-warning" class="notice hidden">
+      <h2>Falta conectar Supabase</h2>
+      <p>Abre <code>app.js</code> y reemplaza <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> por los datos de tu proyecto Supabase.</p>
+    </section>
+
+    <section id="auth-view" class="auth-layout">
+      <div class="hero">
+        <span class="eyebrow">ATENCIÓN MÁS SIMPLE</span>
+        <h1>Tu salud, tus citas,<br><em>todo en un solo lugar.</em></h1>
+        <p>Reserva y administra tus citas médicas de forma sencilla.</p>
+        <div class="hero-points"><span>✓ Reserva en línea</span><span>✓ Consulta tus citas</span><span>✓ Acceso seguro</span></div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="login">Iniciar sesión</button>
+          <button class="tab" data-tab="register">Crear cuenta</button>
+        </div>
+        <form id="login-form" class="form">
+          <h2>Bienvenido</h2><p class="muted">Ingresa con tu correo y contraseña.</p>
+          <label>Correo electrónico<input id="login-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+          <label>Contraseña<input id="login-password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"></label>
+          <button class="btn primary full" type="submit">Ingresar</button>
+        </form>
+        <form id="register-form" class="form hidden">
+          <h2>Crea tu cuenta</h2><p class="muted">Regístrate como paciente.</p>
+          <label>Nombre completo<input id="register-name" required maxlength="100" placeholder="Nombre y apellidos"></label>
+          <label>Correo electrónico<input id="register-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+          <label>Contraseña<input id="register-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+          <button class="btn primary full" type="submit">Crear cuenta</button>
+          <p class="hint">Por seguridad, la cuenta nueva tendrá el rol de paciente.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow">PANEL DE CONTROL</span><h1 id="welcome-title">Hola</h1><p class="muted" id="welcome-subtitle"></p></div>
+        <span id="role-chip" class="chip">Paciente</span>
+      </div>
+
+      <section id="patient-view" class="hidden">
+        <div class="section-heading"><div><h2>Reservar una cita</h2><p class="muted">Selecciona la especialidad, el médico y el horario.</p></div></div>
+        <form id="booking-form" class="panel booking-grid">
+          <label>Especialidad<select id="service-select" required><option value="">Selecciona especialidad</option></select></label>
+          <label>Médico<select id="doctor-select" required disabled><option value="">Primero selecciona especialidad</option></select></label>
+          <label>Fecha<input id="appointment-date" type="date" required></label>
+          <label>Hora<select id="time-select" required><option value="">Selecciona hora</option></select></label>
+          <label class="wide">Motivo de consulta<textarea id="reason" rows="2" maxlength="500" placeholder="Describe brevemente el motivo (opcional)"></textarea></label>
+          <div class="wide form-footer"><span class="hint">Duración referencial: 30 minutos. Los horarios ocupados no estarán disponibles.</span><button class="btn primary" type="submit">Confirmar cita</button></div>
+        </form>
+        <div class="section-heading"><div><h2>Mis citas</h2><p class="muted">Consulta tus próximas citas y su estado.</p></div><button id="refresh-patient" class="btn secondary">Actualizar</button></div>
+        <div id="my-appointments" class="appointment-list"></div>
+      </section>
+
+      <section id="admin-view" class="hidden">
+        <div class="stats-grid" id="admin-stats"></div>
+        <div class="section-heading"><div><h2>Agenda de citas</h2><p class="muted">Revisa las reservas de los pacientes.</p></div><button id="refresh-admin" class="btn secondary">Actualizar</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Motivo</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="admin-appointments"></tbody></table></div>
+        <div class="admin-columns">
+          <div class="panel"><h3>Registrar médico</h3><form id="doctor-form" class="form compact">
+            <label>Nombre del médico<input id="doctor-name" required maxlength="100" placeholder="Dra. Ana Pérez"></label>
+            <label>Especialidad<select id="doctor-service" required></select></label>
+            <button class="btn primary" type="submit">Agregar médico</button>
+          </form><div id="doctor-list" class="simple-list"></div></div>
+          <div class="panel"><h3>Registrar especialidad</h3><form id="service-form" class="form compact">
+            <label>Nombre<input id="service-name" required maxlength="80" placeholder="Cardiología"></label>
+            <label>Descripción<input id="service-description" maxlength="180" placeholder="Atención del corazón"></label>
+            <button class="btn primary" type="submit">Agregar especialidad</button>
+          </form><div id="service-list" class="simple-list"></div></div>
+        </div>
+      </section>
+    </section>
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+  <footer>Proyecto demostrativo para aprendizaje de Calidad de Software · Clínica Vida</footer>
+  <script src="app.js"></script>
+</body>
+</html>
