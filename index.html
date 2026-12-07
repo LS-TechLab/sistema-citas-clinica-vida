@@ -27,7 +27,7 @@
         <div class="hero-points"><span>✓ Reserva en línea</span><span>✓ Consulta tus citas</span><span>✓ Acceso seguro</span></div>
       </div>
       <div class="panel auth-panel">
-        <div class="tabs">
+        <div class="tabs" id="auth-tabs">
           <button class="tab active" data-tab="login">Iniciar sesión</button>
           <button class="tab" data-tab="register">Crear cuenta</button>
         </div>
@@ -36,6 +36,7 @@
           <label>Correo electrónico<input id="login-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
           <label>Contraseña<input id="login-password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"></label>
           <button class="btn primary full" type="submit">Ingresar</button>
+          <p class="hint"><button type="button" class="link-btn" id="forgot-link">¿Olvidaste tu contraseña?</button></p>
         </form>
         <form id="register-form" class="form hidden">
           <h2>Crea tu cuenta</h2><p class="muted">Regístrate como paciente.</p>
@@ -44,6 +45,18 @@
           <label>Contraseña<input id="register-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
           <button class="btn primary full" type="submit">Crear cuenta</button>
           <p class="hint">Por seguridad, la cuenta nueva tendrá el rol de paciente.</p>
+        </form>
+        <form id="forgot-form" class="form hidden">
+          <h2>Recupera tu contraseña</h2><p class="muted">Te enviaremos un enlace al correo registrado.</p>
+          <label>Correo electrónico<input id="forgot-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+          <button class="btn primary full" type="submit">Enviar enlace</button>
+          <p class="hint"><button type="button" class="link-btn" id="back-to-login">Volver a iniciar sesión</button></p>
+        </form>
+        <form id="reset-form" class="form hidden">
+          <h2>Define tu nueva contraseña</h2><p class="muted">Usa al menos 8 caracteres.</p>
+          <label>Nueva contraseña<input id="reset-password" type="password" minlength="8" required autocomplete="new-password"></label>
+          <label>Repite la contraseña<input id="reset-password2" type="password" minlength="8" required autocomplete="new-password"></label>
+          <button class="btn primary full" type="submit">Guardar contraseña</button>
         </form>
       </div>
     </section>
@@ -54,37 +67,130 @@
         <span id="role-chip" class="chip">Paciente</span>
       </div>
 
-      <section id="patient-view" class="hidden">
-        <div class="section-heading"><div><h2>Reservar una cita</h2><p class="muted">Selecciona la especialidad, el médico y el horario.</p></div></div>
-        <form id="booking-form" class="panel booking-grid">
-          <label>Especialidad<select id="service-select" required><option value="">Selecciona especialidad</option></select></label>
-          <label>Médico<select id="doctor-select" required disabled><option value="">Primero selecciona especialidad</option></select></label>
-          <label>Fecha<input id="appointment-date" type="date" required></label>
-          <label>Hora<select id="time-select" required><option value="">Selecciona hora</option></select></label>
-          <label class="wide">Motivo de consulta<textarea id="reason" rows="2" maxlength="500" placeholder="Describe brevemente el motivo (opcional)"></textarea></label>
-          <div class="wide form-footer"><span class="hint">Duración referencial: 30 minutos. Los horarios ocupados no estarán disponibles.</span><button class="btn primary" type="submit">Confirmar cita</button></div>
-        </form>
-        <div class="section-heading"><div><h2>Mis citas</h2><p class="muted">Consulta tus próximas citas y su estado.</p></div><button id="refresh-patient" class="btn secondary">Actualizar</button></div>
-        <div id="my-appointments" class="appointment-list"></div>
-      </section>
+      <div class="app-shell">
+        <nav class="sidebar" id="sidebar" aria-label="Menú principal"></nav>
 
-      <section id="admin-view" class="hidden">
-        <div class="stats-grid" id="admin-stats"></div>
-        <div class="section-heading"><div><h2>Agenda de citas</h2><p class="muted">Revisa las reservas de los pacientes.</p></div><button id="refresh-admin" class="btn secondary">Actualizar</button></div>
-        <div class="panel table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Motivo</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="admin-appointments"></tbody></table></div>
-        <div class="admin-columns">
-          <div class="panel"><h3>Registrar médico</h3><form id="doctor-form" class="form compact">
-            <label>Nombre del médico<input id="doctor-name" required maxlength="100" placeholder="Dra. Ana Pérez"></label>
-            <label>Especialidad<select id="doctor-service" required></select></label>
-            <button class="btn primary" type="submit">Agregar médico</button>
-          </form><div id="doctor-list" class="simple-list"></div></div>
-          <div class="panel"><h3>Registrar especialidad</h3><form id="service-form" class="form compact">
-            <label>Nombre<input id="service-name" required maxlength="80" placeholder="Cardiología"></label>
-            <label>Descripción<input id="service-description" maxlength="180" placeholder="Atención del corazón"></label>
-            <button class="btn primary" type="submit">Agregar especialidad</button>
-          </form><div id="service-list" class="simple-list"></div></div>
+        <div class="app-main">
+          <!-- ===================== PACIENTE ===================== -->
+          <section id="sec-inicio" class="app-section hidden">
+            <div class="section-heading"><div><h2>Panel principal</h2><p class="muted">Tus notificaciones de reserva.</p></div></div>
+            <div id="notification-list"></div>
+          </section>
+
+          <section id="sec-reservar" class="app-section hidden">
+            <div class="section-heading"><div><h2>Reservar cita</h2><p class="muted">Selecciona la especialidad, el médico y el horario disponible.</p></div></div>
+            <form id="booking-form" class="panel booking-grid">
+              <label>Especialidad<select id="service-select" required><option value="">Selecciona especialidad</option></select></label>
+              <label>Médico<select id="doctor-select" required disabled><option value="">Primero selecciona especialidad</option></select></label>
+              <label>Fecha<input id="appointment-date" type="date" required></label>
+              <label>Hora<select id="time-select" required><option value="">Selecciona hora</option></select></label>
+              <label class="wide">Motivo de consulta<textarea id="reason" rows="2" maxlength="500" placeholder="Describe brevemente el motivo (opcional)"></textarea></label>
+              <div class="wide form-footer"><span class="hint">Duración referencial: 30 minutos. Solo aparecen horarios libres de la agenda del médico.</span><button class="btn primary" type="submit">Confirmar cita</button></div>
+            </form>
+          </section>
+
+          <section id="sec-mis-citas" class="app-section hidden">
+            <div class="section-heading"><div><h2>Mis citas</h2><p class="muted">Citas próximas. Puedes reprogramar o cancelar las confirmadas.</p></div><button id="refresh-patient" class="btn secondary">Actualizar</button></div>
+            <div id="my-appointments" class="appointment-list"></div>
+
+            <form id="reschedule-panel" class="panel form hidden" style="margin-top:12px">
+              <h3>Reprogramar cita</h3>
+              <p class="muted" id="reschedule-info"></p>
+              <div class="booking-grid">
+                <label>Nueva fecha<input id="reschedule-date" type="date" required></label>
+                <label>Nueva hora<select id="reschedule-time" required><option value="">Selecciona hora</option></select></label>
+              </div>
+              <div class="form-footer">
+                <button class="btn secondary" type="button" id="reschedule-cancel">Cerrar</button>
+                <button class="btn primary" type="submit">Guardar nueva fecha</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="sec-historial" class="app-section hidden">
+            <div class="section-heading"><div><h2>Historial de citas</h2><p class="muted">Citas anteriores, canceladas y atendidas.</p></div>
+              <label>Estado
+                <select id="history-status">
+                  <option value="all">Todas</option>
+                  <option value="completed">Atendidas</option>
+                  <option value="cancelled">Canceladas</option>
+                  <option value="confirmed">Confirmadas (ya pasaron)</option>
+                </select>
+              </label>
+            </div>
+            <div id="history-list" class="appointment-list"></div>
+          </section>
+
+          <!-- ===================== MÉDICO ===================== -->
+          <section id="sec-disponibilidad" class="app-section hidden">
+            <div class="section-heading"><div><h2>Disponibilidad</h2><p class="muted">Define tu horario semanal y tus días libres. Las citas ya reservadas no se modifican.</p></div></div>
+            <div id="doctor-missing" class="notice hidden"><p>Tu usuario todavía no está asociado a un registro de médico. Pide al administrador que te asigne.</p></div>
+            <div id="doctor-agenda" class="panel hidden"></div>
+          </section>
+
+          <!-- ===================== ADMINISTRADOR ===================== -->
+          <section id="sec-panel" class="app-section hidden">
+            <div class="section-heading"><div><h2>Panel de gestión</h2><p class="muted">Resumen de citas y agenda de la clínica.</p></div><button id="refresh-admin" class="btn secondary">Actualizar</button></div>
+            <div class="stats-grid" id="admin-stats"></div>
+            <div class="panel table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Motivo</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="admin-appointments"></tbody></table></div>
+          </section>
+
+          <section id="sec-especialidades" class="app-section hidden">
+            <div class="section-heading"><div><h2>Especialidades</h2><p class="muted">Crea, edita, activa o desactiva especialidades.</p></div></div>
+            <div class="panel">
+              <form id="service-form" class="form compact">
+                <label>Nombre<input id="service-name" required minlength="2" maxlength="80" placeholder="Cardiología"></label>
+                <label>Descripción<input id="service-description" maxlength="180" placeholder="Atención del corazón"></label>
+                <div class="row-actions">
+                  <button class="btn primary" type="submit" id="service-submit">Agregar especialidad</button>
+                  <button class="btn secondary hidden" type="button" id="service-cancel">Cancelar edición</button>
+                </div>
+              </form>
+              <div id="service-list" class="simple-list"></div>
+            </div>
+          </section>
+
+          <section id="sec-medicos" class="app-section hidden">
+            <div class="section-heading"><div><h2>Médicos</h2><p class="muted">Crea, edita, activa o desactiva médicos y asígnales una especialidad.</p></div></div>
+            <div class="panel">
+              <form id="doctor-form" class="form compact">
+                <label>Nombre del médico<input id="doctor-name" required minlength="3" maxlength="100" placeholder="Dra. Ana Pérez"></label>
+                <label>Especialidad<select id="doctor-service" required></select></label>
+                <div class="row-actions">
+                  <button class="btn primary" type="submit" id="doctor-submit">Agregar médico</button>
+                  <button class="btn secondary hidden" type="button" id="doctor-cancel">Cancelar edición</button>
+                </div>
+              </form>
+              <div id="doctor-list" class="simple-list"></div>
+            </div>
+          </section>
+
+          <section id="sec-disponibilidad-admin" class="app-section hidden">
+            <div class="section-heading"><div><h2>Disponibilidad</h2><p class="muted">Horario semanal y días libres de cada médico.</p></div></div>
+            <div class="panel">
+              <label>Médico<select id="admin-doctor-select"><option value="">Selecciona médico</option></select></label>
+              <div id="admin-agenda" class="panel-block"></div>
+            </div>
+          </section>
+
+          <section id="sec-usuarios" class="app-section hidden">
+            <div class="section-heading"><div><h2>Usuarios y roles</h2><p class="muted">Asigna roles. Para el rol Médico, asocia el usuario al registro del médico.</p></div></div>
+            <div class="panel table-wrap"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Médico asociado</th><th>Acción</th></tr></thead><tbody id="users-table"></tbody></table></div>
+          </section>
+
+          <section id="sec-reportes" class="app-section hidden">
+            <div class="section-heading"><div><h2>Reportes</h2><p class="muted">Citas por estado en un periodo.</p></div></div>
+            <div class="panel">
+              <form id="report-form" class="booking-grid">
+                <label>Desde<input id="report-from" type="date" required></label>
+                <label>Hasta<input id="report-to" type="date" required></label>
+                <div class="wide form-footer"><span class="hint">Cuenta las citas de cada estado en el rango indicado.</span><button class="btn primary" type="submit">Generar reporte</button></div>
+              </form>
+              <div id="report-result" class="report-wrap"></div>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </section>
     <div id="toast" class="toast hidden" role="status"></div>
   </main>
